@@ -1,18 +1,19 @@
 
-function MenuBlock({ block }) {
+function MenuBlock({ block, printMode }) {
+  const formulaRow = Boolean(block.price) && !printMode;
   return (
     <div
       className="rounded-[28px] border border-[#c7b79a]/30 bg-white/70 px-5 py-5 tablet:px-6 tablet:py-6"
     >
-      <div className="flex flex-col gap-3 tablet:flex-row tablet:items-start tablet:justify-center">
+      <div className={`flex gap-3 ${formulaRow ? "items-start justify-between text-left" : "flex-col tablet:flex-row tablet:items-start tablet:justify-center"}`}>
         {block.title ? (
-          <h4 className="yeseva-one-regular text-[22px] leading-[1.08] text-[#111111] tablet:text-[24px]">
+          <h4 className={`yeseva-one-regular text-[22px] leading-[1.08] text-[#111111] tablet:text-[24px]${formulaRow ? " min-w-0 break-words" : ""}`}>
             {block.title}
           </h4>
         ) : null}
 
         {block.price ? (
-          <span className="inline-flex w-fit items-center rounded-full border border-[#d4bf96] bg-[#b48a45]/10 px-4 py-1 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#b48a45]">
+          <span className={`inline-flex w-fit items-center rounded-full border border-[#d4bf96] bg-[#b48a45]/10 px-4 py-1 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#b48a45]${formulaRow ? " shrink-0 whitespace-nowrap" : ""}`}>
             {block.price}
           </span>
         ) : null}
@@ -32,7 +33,7 @@ function MenuBlock({ block }) {
   );
 }
 
-export default function OtherMenusComponent({ menus }) {
+export default function OtherMenusComponent({ menus, printMode }) {
 
   if (!menus.length) {
     return null;
@@ -119,7 +120,7 @@ export default function OtherMenusComponent({ menus }) {
                       <MenuBlock
                         key={block.id}
                         block={block}
-
+                        printMode={printMode}
                       />
                     ))}
                   </div>

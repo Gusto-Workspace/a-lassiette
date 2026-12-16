@@ -278,7 +278,7 @@ export default function FullMenuHomeComponent({
             menu={menus[0]}
             printMode={printMode}
           />
-          <OtherMenusComponent menus={menus.slice(1)} />
+          <OtherMenusComponent menus={menus.slice(1)} printMode={printMode} />
         </div>
 
         {!printMode ? (

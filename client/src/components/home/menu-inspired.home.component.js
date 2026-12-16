@@ -1,22 +1,23 @@
 import Image from "@/components/_shared/static-photo.component";
 import { useRouter } from "next/router";
 
-function MenuCard({ block }) {
+function MenuCard({ block, printMode }) {
   const { title, price } = block;
+  const formulaRow = Boolean(price) && !printMode;
   return (
     <div
       className="border-b border-[#c7b79a]/35 pb-7 text-center last:border-b-0 last:pb-0 tablet:pb-8 min-[1180px]:text-left"
     >
       <div
-        className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-5"
+        className={`grid gap-3 min-[900px]:items-center min-[900px]:gap-5 ${formulaRow ? "grid-cols-[minmax(0,1fr)_auto] items-start text-left" : "grid-cols-1 min-[900px]:grid-cols-[minmax(0,1fr)_auto]"}`}
         data-print-primary-menu-detail-heading
       >
-        <h4 className="yeseva-one-regular min-w-0 text-[22px] uppercase leading-none tracking-[0.04em] text-[#111111] tablet:text-[24px] min-[900px]:whitespace-nowrap tablet:tracking-[0.06em]">
+        <h4 className={`yeseva-one-regular min-w-0 text-[22px] uppercase leading-none tracking-[0.04em] text-[#111111] tablet:text-[24px] tablet:tracking-[0.06em] ${formulaRow ? "break-words" : "min-[900px]:whitespace-nowrap"}`}>
           {title}
         </h4>
 
         {price ? (
-          <div className="flex min-w-0 items-center justify-center gap-3 min-[900px]:justify-end tablet:gap-4">
+          <div className={`flex min-w-0 items-center gap-3 tablet:gap-4 ${formulaRow ? "justify-end" : "justify-center min-[900px]:justify-end"}`}>
             <div
               className="hidden h-px min-w-[24px] flex-1 bg-[radial-gradient(circle,_#b48a45_1.1px,_transparent_1.1px)] bg-[length:8px_2px] bg-repeat-x min-[900px]:block min-[900px]:max-w-[180px]"
               data-print-menu-detail-rule
@@ -117,7 +118,7 @@ export default function MenuInspiredHomeComponent(props) {
             data-print-primary-menu-list
           >
             {featuredMenuBlocks.map((menu) => (
-              <MenuCard key={menu.id} block={menu} />
+              <MenuCard key={menu.id} block={menu} printMode={props.printMode} />
             ))}
 
             {!props.menusPage && (
