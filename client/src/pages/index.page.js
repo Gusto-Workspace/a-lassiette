@@ -1,3 +1,4 @@
+import usePublicMenus from "@/contexts/use-public-menus";
 import { useEffect, useRef, useState } from "react";
 
 // I18N
@@ -17,6 +18,7 @@ import ContactHomeComponent from "@/components/home/contact.home.component";
 import SeoHeadComponent from "@/components/_shared/seo/seo-head.component";
 
 export default function HomePage() {
+  const { menus, error: menusError } = usePublicMenus();
   const heroRef = useRef(null);
 
   const [showScrolledNav, setShowScrolledNav] = useState(false);
@@ -69,7 +71,8 @@ export default function HomePage() {
         <SpecialtiesHomeComponent />
         <VideoBannerHomeComponent />
         <TimelineHomeComponent />
-        <MenuInspiredHomeComponent menusPage={false}/>
+        {menusError && <p className="my-6 text-center" role="status">Les menus sont temporairement indisponibles.</p>}
+        <MenuInspiredHomeComponent menu={menus[0]} menusPage={false} />
         <ExperienceHomeComponent />
         <TestimonialsHomeComponent />
         <ContactHomeComponent />

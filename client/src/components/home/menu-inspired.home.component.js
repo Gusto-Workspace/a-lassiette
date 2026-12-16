@@ -1,20 +1,11 @@
 import Image from "@/components/_shared/static-photo.component";
-import { useContext } from "react";
 import { useRouter } from "next/router";
-import { GlobalContext } from "@/contexts/global.context";
-import {
-  buildMenuBlocks,
-  getMenuTitle,
-  getPrimaryMenu,
-  isMenuBlankLine,
-  isMenuSeparatorLabel,
-} from "../../_assets/utils/menu-display.utils";
 
-function MenuCard({ title, price, items = [] }) {
+function MenuCard({ block }) {
+  const { title, price } = block;
   return (
     <div
       className="border-b border-[#c7b79a]/35 pb-7 text-center last:border-b-0 last:pb-0 tablet:pb-8 min-[1180px]:text-left"
-      data-print-dish
     >
       <div
         className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-center min-[900px]:gap-5"
@@ -37,63 +28,29 @@ function MenuCard({ title, price, items = [] }) {
         ) : null}
       </div>
 
-      <div className="mt-4 tablet:mt-5" data-print-primary-menu-details>
-        {items.map((item, index) => {
-          const isSeparator = isMenuSeparatorLabel(item);
-          const isBlankLine = isMenuBlankLine(item);
-          const previousItem = index > 0 ? items[index - 1] : null;
-          const followsBlankLine = isMenuBlankLine(previousItem);
-          const spacingClass =
-            index === 0 || followsBlankLine ? "" : "mt-2.5 tablet:mt-3";
-
-          if (isBlankLine) {
-            return (
-              <div
-                key={`${title}-${index}`}
-                className={
-                  index === 0 ? "h-[1.1em]" : "mt-2.5 tablet:mt-3 h-[1.1em]"
-                }
-                data-print-primary-menu-blank-line
-                aria-hidden="true"
-              />
-            );
-          }
-
-          return (
-            <p
-              key={`${title}-${index}`}
-              className={[
-                spacingClass,
-                isSeparator
-                  ? "text-[14px] uppercase tracking-[0.24em] text-[#b48a45] tablet:text-[16px] tablet:tracking-[0.28em]"
-                  : "text-[17px] font-light leading-[1.65] text-black/60 tablet:text-[18px] min-[1180px]:text-[19px]",
-              ]
-                .join(" ")
-                .trim()}
-              data-print-primary-menu-detail-line
-            >
-              {item}
-            </p>
-          );
-        })}
-      </div>
+      {block.description && <p className="whitespace-pre-line mt-2 text-[17px] font-light leading-[1.65] text-black/60">{block.description}</p>}
+      {block.dishes.map((dish) => (
+        <div key={dish.id} data-print-dish>
+          {dish.separatorBefore && <p className="mt-2 text-[14px] uppercase tracking-[0.24em] text-[#b48a45]">{dish.separatorBefore}</p>}
+          <p className="whitespace-pre-line mt-2 text-[17px] font-light leading-[1.65] text-black/60">
+            {dish.name}{dish.supplement && <small> (+{dish.supplement})</small>}
+            {dish.description && <span className="block text-[0.85em] opacity-70">{dish.description}</span>}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }
 
 export default function MenuInspiredHomeComponent(props) {
   const router = useRouter();
-  const { restaurantContext } = useContext(GlobalContext);
-
-  const restaurantData =
-    props.restaurantData || restaurantContext?.restaurantData;
-  const featuredMenu = props.menu || getPrimaryMenu(restaurantData);
+  const featuredMenu = props.menu;
 
   if (!featuredMenu) {
     return null;
   }
 
-  const featuredMenuBlocks = buildMenuBlocks(featuredMenu);
+  const featuredMenuBlocks = featuredMenu.blocks;
 
   return (
     <section
@@ -112,8 +69,10 @@ export default function MenuInspiredHomeComponent(props) {
           </p>
 
           <h2 className="text-balance yeseva-one-regular text-[34px] uppercase leading-[1.06] tracking-[-0.04em] tablet:text-[44px] desktop:text-[54px] desktop:leading-[1.04]">
-            {getMenuTitle(featuredMenu)}
+            {featuredMenu.title}
           </h2>
+
+          {featuredMenu.price && <p className="mt-4 text-xl text-[#b48a45]" data-print-price>{featuredMenu.price}</p>}
 
           {featuredMenu?.description ? (
             <p className="yeseva-one-regular mx-auto mt-5 max-w-[760px] text-[19px] text-black whitespace-pre-line tablet:text-[24px] desktop:text-[26px]">
@@ -158,12 +117,7 @@ export default function MenuInspiredHomeComponent(props) {
             data-print-primary-menu-list
           >
             {featuredMenuBlocks.map((menu) => (
-              <MenuCard
-                key={menu.id}
-                title={menu.title}
-                price={menu.price}
-                items={menu.lines}
-              />
+              <MenuCard key={menu.id} block={menu} />
             ))}
 
             {!props.menusPage && (

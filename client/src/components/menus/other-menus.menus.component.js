@@ -1,53 +1,11 @@
-import {
-  buildMenuBlocks,
-  getMenuPriceLabel,
-  getMenuTitle,
-  getSecondaryMenus,
-  isMenuBlankLine,
-  isMenuSeparatorLabel,
-} from "../../_assets/utils/menu-display.utils";
 
-function MenuLine({ value, previousValue, isFirst = false }) {
-  const blankLine = isMenuBlankLine(value);
-  const followsBlankLine = isMenuBlankLine(previousValue);
-  const spacingClass = isFirst || followsBlankLine ? "" : "mt-2.5";
-
-  if (blankLine) {
-    return (
-      <div
-        className={isFirst ? "h-[1.1em]" : "mt-2.5 h-[1.1em]"}
-        aria-hidden="true"
-      />
-    );
-  }
-
-  return (
-    <p
-      className={[
-        spacingClass,
-        isMenuSeparatorLabel(value)
-          ? "text-[13px] uppercase tracking-[0.24em] text-[#b48a45] tablet:text-[14px]"
-          : "text-[16px] font-light leading-[1.7] text-black/60 tablet:text-[17px]",
-      ]
-        .join(" ")
-        .trim()}
-    >
-      {value?.name || value}
-      {value?.description ? (
-        <span className="block text-[0.85em] opacity-70">{value.description}</span>
-      ) : null}
-    </p>
-  );
-}
-
-function MenuBlock({ block, hideTitle = false }) {
+function MenuBlock({ block }) {
   return (
     <div
       className="rounded-[28px] border border-[#c7b79a]/30 bg-white/70 px-5 py-5 tablet:px-6 tablet:py-6"
-      data-print-dish
     >
       <div className="flex flex-col gap-3 tablet:flex-row tablet:items-start tablet:justify-center">
-        {!hideTitle ? (
+        {block.title ? (
           <h4 className="yeseva-one-regular text-[22px] leading-[1.08] text-[#111111] tablet:text-[24px]">
             {block.title}
           </h4>
@@ -60,24 +18,21 @@ function MenuBlock({ block, hideTitle = false }) {
         ) : null}
       </div>
 
-      {block.lines?.length ? (
-        <div>
-          {block.lines.map((line, index) => (
-            <MenuLine
-              key={`${block.id}-${index}`}
-              value={line}
-              previousValue={index > 0 ? block.lines[index - 1] : null}
-              isFirst={index === 0}
-            />
-          ))}
+      {block.description && <p className="whitespace-pre-line mt-2 text-[16px] text-black/60">{block.description}</p>}
+      {block.dishes.map((dish) => (
+        <div key={dish.id} data-print-dish>
+          {dish.separatorBefore && <p className="mt-2 text-sm uppercase tracking-widest text-[#b48a45]">{dish.separatorBefore}</p>}
+          <p className="whitespace-pre-line mt-2 text-[16px] text-black/60">
+            {dish.name}{dish.supplement && <small> (+{dish.supplement})</small>}
+            {dish.description && <span className="block text-[0.85em] opacity-70">{dish.description}</span>}
+          </p>
         </div>
-      ) : null}
+      ))}
     </div>
   );
 }
 
-export default function OtherMenusComponent({ restaurantData }) {
-  const menus = getSecondaryMenus(restaurantData);
+export default function OtherMenusComponent({ menus }) {
 
   if (!menus.length) {
     return null;
@@ -108,8 +63,8 @@ export default function OtherMenusComponent({ restaurantData }) {
           data-print-menu-list
         >
           {menus.map((menu, index) => {
-            const menuBlocks = buildMenuBlocks(menu);
-            const priceLabel = getMenuPriceLabel(menu);
+            const menuBlocks = menu.blocks;
+            const priceLabel = menu.price;
             const isLastOddCard =
               menus.length % 2 === 1 && index === menus.length - 1;
             const blocksLayoutClass = "mt-7 flex flex-col gap-4 tablet:mt-8";
@@ -117,7 +72,7 @@ export default function OtherMenusComponent({ restaurantData }) {
             return (
               <article
                 data-print-secondary-menu
-                key={menu?._id || `menu-${index}`}
+                key={menu.id}
                 className={`rounded-[34px] text-center border border-[#c7b79a]/35 bg-[#f6f1e8] px-5 py-6 shadow-[0_24px_70px_rgba(45,31,7,0.08)] tablet:px-8 tablet:py-8 ${
                   isLastOddCard
                     ? "desktop:col-span-2 desktop:mx-auto desktop:max-w-[760px] desktop:w-full"
@@ -133,7 +88,7 @@ export default function OtherMenusComponent({ restaurantData }) {
                     className="yeseva-one-regular text-[28px] leading-[1.08] text-[#111111] tablet:text-[34px]"
                     data-print-title
                   >
-                    {getMenuTitle(menu, index + 1)}
+                    {menu.title}
                   </h3>
 
                   {priceLabel ? (
@@ -164,7 +119,7 @@ export default function OtherMenusComponent({ restaurantData }) {
                       <MenuBlock
                         key={block.id}
                         block={block}
-                        hideTitle={menu?.type === "custom"}
+
                       />
                     ))}
                   </div>

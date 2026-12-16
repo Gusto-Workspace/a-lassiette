@@ -189,6 +189,7 @@ function CategoryBlock({ title, description, items, subCategories = [] }) {
 
 export default function FullMenuHomeComponent({
   restaurantData,
+  menus,
   printMode = false,
 }) {
   const menuCategories = getVisibleMenuCategories(restaurantData);
@@ -266,7 +267,7 @@ export default function FullMenuHomeComponent({
       <div
         className="bg-white px-5 tablet:px-[90px] pb-[60px] desktop:pb-0 relative"
         data-print-menu-surface
-        data-print-menus-start={printMode ? "true" : undefined}
+        data-print-menus-start={printMode && menus.length ? "true" : undefined}
       >
         <div
           className={`${printMode ? "py-12" : "-translate-y-[325px]"} flex flex-col gap-14 tablet:gap-16`}
@@ -274,10 +275,10 @@ export default function FullMenuHomeComponent({
         >
           <MenuInspiredHomeComponent
             menusPage={true}
-            restaurantData={restaurantData}
+            menu={menus[0]}
             printMode={printMode}
           />
-          <OtherMenusComponent restaurantData={restaurantData} />
+          <OtherMenusComponent menus={menus.slice(1)} />
         </div>
 
         {!printMode ? (
